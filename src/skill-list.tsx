@@ -215,7 +215,7 @@ export function SkillList({ context, location }: { context: Context; location: L
                   <box flexDirection="row" minWidth={0} flexShrink={1} gap={1}>
                     <text width={1} flexShrink={0} fg={theme.text.base}>{active() ? ">" : " "}</text>
                     <text flexShrink={1} wrapMode="none" truncate fg={theme.text.base}>
-                      {skill.name === skill.id ? skill.id : `${skill.name} (${skill.id})`}
+                      <b>{skill.name === skill.id ? skill.id : `${skill.name} (${skill.id})`}</b>
                     </text>
                   </box>
                   <text flexShrink={0} fg={theme.text.muted}>
