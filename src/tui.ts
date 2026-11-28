@@ -1,9 +1,11 @@
 import { Plugin } from "@opencode/plugin/tui"
+import { Manager } from "./rpc.ts"
 
 export default Plugin.define({
   id: "skillmanager",
   setup(context) {
     context.keymap.layer(() => ({
+      mode: "global",
       commands: [{
         id: "skillmanager.open",
         title: "SkillManager",
@@ -13,23 +15,44 @@ export default Plugin.define({
         async run() {
           const dialog = context.ui.dialog
           const location = context.location ?? context.data.location.default()
+          const manager = context.client.rpc(Manager)
           try {
-            const { data } = await context.client.skill.list({ location })
-            if (data.length === 0) {
-              await dialog.alert({ title: "SkillManager", message: "No skills found at this location." })
-              return
-            }
-            const options = data.toSorted((left, right) => left.id.localeCompare(right.id)).map((skill) => ({
-              title: skill.name === skill.id ? skill.id : `${skill.name} (${skill.id})`,
-              description: skill.path,
-              value: skill,
-            }))
-            let current: (typeof data)[number] | undefined
+            await manager.prepare({}, { location })
+            let current: string | undefined
             while (true) {
-              const skill = await dialog.select({ title: "SkillManager", options, current })
+              const { data } = await context.client.skill.list({ location })
+              if (data.length === 0) {
+                await dialog.alert({ title: "SkillManager", message: "No skills found at this location." })
+                return
+              }
+              const options = data.toSorted((left, right) => left.id.localeCompare(right.id)).map((skill) => ({
+                title: skill.name === skill.id ? skill.id : `${skill.name} (${skill.id})`,
+                description: skill.path,
+                category: !skill.description ? "No description" : skill.autoinvoke === false ? "Disabled" : "Enabled",
+                value: String(skill.id),
+              }))
+              const id = await dialog.select({ title: "SkillManager", options, current })
+              const skill = data.find((item) => item.id === id)
               if (!skill) return
-              current = skill
-              await dialog.alert({ title: String(skill.name), message: String(skill.path) })
+              current = id
+              const enabled = skill.autoinvoke !== false
+              const action = await dialog.select({
+                title: skill.name,
+                options: [
+                  { title: "Show full path", description: skill.path, value: "path" },
+                  {
+                    title: enabled ? "Disable automatic discovery" : "Enable automatic discovery",
+                    description: skill.description ? `You can still invoke @${skill.id} explicitly.` : "This skill has no description.",
+                    value: "toggle",
+                    disabled: !skill.description,
+                  },
+                ],
+              })
+              if (action === "path") await dialog.alert({ title: skill.name, message: skill.path })
+              if (action === "toggle") {
+                await manager.setEnabled({ id: skill.id, path: skill.path, enabled: !enabled }, { location })
+                context.data.location.skill.invalidate(location)
+              }
             }
           } catch (error) {
             context.ui.toast.show({
