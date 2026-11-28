@@ -1,5 +1,5 @@
 import { Plugin } from "@opencode/plugin/tui"
-import { Manager } from "./rpc.ts"
+import { Manager, type TrashPreview, type TrashResult } from "./rpc.ts"
 
 export default Plugin.define({
   id: "skillmanager",
@@ -19,8 +19,11 @@ export default Plugin.define({
           try {
             await manager.prepare({}, { location })
             let current: string | undefined
+            const trashedPaths = new Set<string>()
             while (true) {
-              const { data } = await context.client.skill.list({ location })
+              const response = await context.client.skill.list({ location })
+              // The filesystem watcher may take a moment to remove the trashed source.
+              const data = response.data.filter((skill) => !trashedPaths.has(skill.path))
               if (data.length === 0) {
                 await dialog.alert({ title: "SkillManager", message: "No skills found at this location." })
                 return
@@ -36,6 +39,7 @@ export default Plugin.define({
               if (!skill) return
               current = id
               const enabled = skill.autoinvoke !== false
+              const selection = { id: skill.id, path: skill.path }
               const action = await dialog.select({
                 title: skill.name,
                 options: [
@@ -46,12 +50,27 @@ export default Plugin.define({
                     value: "toggle",
                     disabled: !skill.description,
                   },
+                  { title: "Delete (move to trash)", value: "trash", disabled: skill.path.startsWith("skill://") },
                 ],
               })
               if (action === "path") await dialog.alert({ title: skill.name, message: skill.path })
               if (action === "toggle") {
-                await manager.setEnabled({ id: skill.id, path: skill.path, enabled: !enabled }, { location })
+                await manager.setEnabled({ ...selection, enabled: !enabled }, { location })
                 context.data.location.skill.invalidate(location)
+              }
+              if (action === "trash") {
+                const preview = await manager.planTrash(selection, { location }) as TrashPreview
+                const confirmed = await dialog.confirm({
+                  title: `Delete ${skill.name}?`,
+                  message: `Move to recoverable trash:\n${preview.target}`,
+                  label: { confirm: "Move to trash", cancel: "Cancel" },
+                })
+                if (!confirmed) continue
+                const result = await manager.trash({ ...selection, revision: preview.revision }, { location }) as TrashResult
+                trashedPaths.add(skill.path)
+                context.data.location.skill.invalidate(location)
+                await dialog.alert({ title: "Moved to trash", message: result.destination })
+                current = undefined
               }
             }
           } catch (error) {

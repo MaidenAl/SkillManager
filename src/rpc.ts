@@ -20,6 +20,36 @@ export const Manager = Rpc.define({
       output: emptyObject,
       errors: failure,
     },
+    planTrash: {
+      input: {
+        type: "object",
+        properties: skillProperties,
+        required: ["id", "path"],
+        additionalProperties: false,
+      },
+      output: {
+        type: "object",
+        properties: { target: { type: "string" }, revision: { type: "string" } },
+        required: ["target", "revision"],
+        additionalProperties: false,
+      },
+      errors: failure,
+    },
+    trash: {
+      input: {
+        type: "object",
+        properties: { ...skillProperties, revision: { type: "string" } },
+        required: ["id", "path", "revision"],
+        additionalProperties: false,
+      },
+      output: {
+        type: "object",
+        properties: { destination: { type: "string" } },
+        required: ["destination"],
+        additionalProperties: false,
+      },
+      errors: failure,
+    },
   },
   events: {},
 })
@@ -27,3 +57,5 @@ export const Manager = Rpc.define({
 export default Manager
 
 export type SkillSelection = { id: string; path: string }
+export type TrashPreview = { target: string; revision: string }
+export type TrashResult = { destination: string }
