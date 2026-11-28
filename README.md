@@ -36,9 +36,20 @@ The trash is normally at `~/.local/state/opencode/skillmanager/trash` (or under
 
 ## Install
 
-Requires OpenCode V2. Tested with **2.4.2**. Run `npm ci --ignore-scripts` in this
-repository, then append its absolute directory to `plugins` in your global
-`~/.config/opencode/opencode.json(c)`:
+Requires OpenCode V2. Tested with **OpenCode 2.4.2**. Install the public GitHub
+release directly from OpenCode:
+
+```sh
+opencode plugin add 'github:MaidenAl/SkillManager#v0.1.0'
+```
+
+Open `/skillmanager` in the TUI. Use `/reload` in an open TUI if the command
+hasn't appeared yet.
+
+### Develop locally
+
+Run `npm ci --ignore-scripts` in this repository, then append its absolute
+directory to `plugins` in your global `~/.config/opencode/opencode.json(c)`:
 
 ```jsonc
 {
@@ -46,8 +57,7 @@ repository, then append its absolute directory to `plugins` in your global
 }
 ```
 
-Keep any existing entries. Use `/reload` in an open TUI if the command hasn't
-appeared yet.
+Keep any existing entries.
 
 Delete works in OpenCode's standard global and project skill directories. To
 allow deletion in a custom local directory already listed in OpenCode's `skills`

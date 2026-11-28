@@ -1,8 +1,14 @@
 {
   "name": "opencode-skill-manager",
   "version": "0.1.0",
+  "description": "Browse, toggle, and safely trash skills from the OpenCode V2 TUI.",
   "private": true,
   "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MaidenAl/SkillManager.git"
+  },
+  "keywords": ["opencode-plugin", "opencode", "skills", "tui"],
   "exports": {
     ".": "./src/server.ts",
     "./tui": "./src/tui.tsx",
