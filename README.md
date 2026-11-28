@@ -5,16 +5,19 @@ skills OpenCode resolves for the current project, including global skills.
 
 ## Use
 
-Type `/skillmanager`, or press **Ctrl+P** and select **SkillManager**. Pick a skill
-to see its full path, change its visibility, or delete it.
+Type `/skillmanager`, or press **Ctrl+P** and select **SkillManager**. Filter by
+name, ID, or path, then highlight a skill with the arrow keys or click its row.
 
-- **Disable automatic discovery** hides the skill's name and description from the
-  model. You can still invoke it with `@skill-id`, subject to OpenCode's skill
-  permissions. Enabling it makes it discoverable again if it has a description.
-- **Delete (move to trash)** asks for confirmation and shows the file or directory
-  it will move. It moves a flat skill file or an entire `SKILL.md` bundle,
-  including its supporting files. Built-ins, HTTP catalogs, and symlinked paths
-  are not deletable through SkillManager.
+| Shortcut | Action |
+| --- | --- |
+| **Ctrl+E** | Toggle automatic discovery. A disabled skill is still available via `@skill-id`, subject to OpenCode's skill permissions. |
+| **Ctrl+P** | Show or hide the selected skill's full path below the list. |
+| **Ctrl+D**, **Ctrl+D** | Move the selected skill to recoverable trash. The second press confirms only the same selection, within five seconds. |
+| **Esc** | Close SkillManager. |
+
+Trash moves a flat skill file or an entire `SKILL.md` bundle, including its
+supporting files. Built-ins, HTTP catalogs, and symlinked paths are not
+deletable through SkillManager.
 
 Visibility preferences are stored per source path, without editing `SKILL.md`.
 Changing a global skill affects every project that uses that source. A project
@@ -22,8 +25,8 @@ with its own skill under the same ID uses its own setting.
 
 ## Recover a deleted skill
 
-The confirmation result shows where the skill was moved. To recover it, move the
-item in the trash entry's `skill/` directory back to the path in the adjacent
+The list shows where the skill was moved. To recover it, move the item in the
+trash entry's `skill/` directory back to the path in the adjacent
 `original.json`. If something already exists at the original path, check it
 before moving the trashed copy.
 
