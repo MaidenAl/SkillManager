@@ -1,6 +1,6 @@
 {
   "name": "opencode-skill-manager",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Browse, toggle, and safely trash skills from the OpenCode V2 TUI.",
   "private": true,
   "type": "module",

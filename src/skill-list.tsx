@@ -19,6 +19,7 @@ export function SkillList({ context, location }: { context: Context; location: L
   const [skills, setSkills] = createSignal<Skill[]>()
   const [query, setQuery] = createSignal("")
   const [index, setIndex] = createSignal(0)
+  const [preview, setPreview] = createSignal<Skill>()
   const [showPath, setShowPath] = createSignal(false)
   const [busy, setBusy] = createSignal(false)
   const [notice, setNotice] = createSignal<{ text: string; error?: boolean }>()
@@ -26,6 +27,7 @@ export function SkillList({ context, location }: { context: Context; location: L
   let armTimer: ReturnType<typeof setTimeout> | undefined
   let search: InputRenderable | undefined
   let list: ScrollBoxRenderable | undefined
+  let contents: ScrollBoxRenderable | undefined
 
   const filtered = createMemo(() => {
     const needle = query().trim().toLowerCase()
@@ -142,10 +144,23 @@ export function SkillList({ context, location }: { context: Context; location: L
   context.keymap.layer(() => ({
     mode: "global",
     priority: 100,
-    commands: [
+    commands: preview() ? [
+      { bind: "up", run: () => contents?.scrollBy(-1) },
+      { bind: "down", run: () => contents?.scrollBy(1) },
+      { bind: "pageup", run: () => contents?.scrollBy(-1, "viewport") },
+      { bind: "pagedown", run: () => contents?.scrollBy(1, "viewport") },
+      { bind: "escape", run: () => {
+        setPreview(undefined)
+        selectRow(index())
+      } },
+    ] : [
       { bind: "up", run: () => selectRow(Math.max(0, index() - 1)) },
       { bind: "down", run: () => selectRow(Math.min(index() + 1, Math.max(0, filtered().length - 1))) },
-      { bind: "return", run: disarm },
+      { bind: "return", run: (_input, event) => {
+        if (event?.repeated) return
+        disarm()
+        setPreview(selected())
+      } },
       { bind: "escape", run: () => context.ui.dialog.clear() },
       { bind: "ctrl+e", run: (_input, event) => { if (!event?.repeated) return toggle() } },
       { bind: "ctrl+p", run: (_input, event) => {
@@ -158,8 +173,9 @@ export function SkillList({ context, location }: { context: Context; location: L
     ],
   }))
 
-  return (
+  const listView = (
     <box
+      visible={!preview()}
       maxHeight={Math.max(10, dimensions().height - 2)}
       padding={1}
       gap={1}
@@ -172,7 +188,7 @@ export function SkillList({ context, location }: { context: Context; location: L
       </box>
       <input
         ref={search}
-        focused
+        focused={!preview()}
         placeholder="Search by name, ID, or path"
         textColor={theme.text.base}
         placeholderColor={theme.text.muted}
@@ -247,8 +263,25 @@ export function SkillList({ context, location }: { context: Context; location: L
         </text>
       )}</Show>
       <text flexShrink={0} wrapMode="word" fg={theme.text.muted}>
-        ↑/↓ Select   Ctrl+E Toggle   Ctrl+P Full path   Ctrl+D twice Trash
+        ↑/↓ Select   Enter View   Ctrl+E Toggle   Ctrl+P Full path   Ctrl+D twice Trash
       </text>
     </box>
+  )
+
+  return (
+    <>
+      {listView}
+      <Show when={preview()}>{(skill) => (
+        <box padding={1} gap={1} flexDirection="column" backgroundColor={theme.background.base}>
+          <text wrapMode="none" truncate fg={theme.text.base}><b>{skill().id}</b></text>
+          <scrollbox ref={contents} minHeight={1} maxHeight={Math.max(1, dimensions().height - 8)}>
+            <text flexShrink={0} wrapMode="word" selectable fg={theme.text.base}>
+              {skill().content.trim() ? skill().content : "This skill has no contents."}
+            </text>
+          </scrollbox>
+          <text wrapMode="word" fg={theme.text.muted}>↑/↓ or PgUp/PgDn scroll   Esc back to list</text>
+        </box>
+      )}</Show>
+    </>
   )
 }

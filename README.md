@@ -10,6 +10,7 @@ name, ID, or path, then highlight a skill with the arrow keys or click its row.
 
 | Shortcut | Action |
 | --- | --- |
+| **Enter** | View the selected skill's contents. Use **↑/↓** or **PgUp/PgDn** to scroll, and **Esc** to return to the same selection. |
 | **Ctrl+E** | Toggle automatic discovery. A disabled skill is still available via `@skill-id`, subject to OpenCode's skill permissions. |
 | **Ctrl+P** | Show or hide the selected skill's full path below the list. |
 | **Ctrl+D**, **Ctrl+D** | Move the selected skill to recoverable trash. The second press confirms only the same selection, within five seconds. |
@@ -36,11 +37,11 @@ The trash is normally at `~/.local/state/opencode/skillmanager/trash` (or under
 
 ## Install
 
-Requires OpenCode V2. Tested with **OpenCode 2.4.2**. Install the public GitHub
+Requires OpenCode V2. Tested with **OpenCode 2.4.3**. Install the public GitHub
 release directly from OpenCode:
 
 ```sh
-opencode plugin add 'github:MaidenAl/SkillManager#v0.1.0'
+opencode plugin add 'github:MaidenAl/SkillManager#v0.2.0'
 ```
 
 Open `/skillmanager` in the TUI. Use `/reload` in an open TUI if the command
